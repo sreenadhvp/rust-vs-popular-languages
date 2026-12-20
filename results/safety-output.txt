@@ -1,0 +1,43 @@
+=================== 01 Out-of-bounds read (CWE-125/787) ===================
+C      : alice...hunter2-secret..   <- password leaked, no error
+C++    : alice...hunter2-secret..   <- password leaked, no error
+Rust   : alice...   <- stopped at index 8 (panic), nothing leaked
+Go     : alice...   <- runtime panic at index 8, nothing leaked
+Java   : alice...   <- exception at index 8, nothing leaked
+JS     : alice...   <- 16 reads returned undefined silently (no error raised)
+Python : alice...   <- IndexError at index 8, nothing leaked
+
+=================== 02 Use-after-free (CWE-416) ===================
+C      : role of freed 'guest' session = "admin"   <- privilege escalation
+C++    : dangling reference reads ""   <- undefined behaviour
+Rust   : first role = "guest"   <- correct; the dangling version does not compile
+C++ with AddressSanitizer (special debug build) catches it only at runtime:
+  -> AddressSanitizer: heap-use-after-free
+Go / Java / JS / Python: not possible (a garbage collector keeps memory alive)
+
+=================== 03 Null dereference (CWE-476) ===================
+C      : using result without a check...
+         -> crashed (exit 139, segmentation fault)
+C++    : using result without a check...
+         -> crashed (exit 139, segmentation fault)
+Rust   : not found -> handled; forgetting the check is a compile error
+Go     : runtime panic: nil pointer dereference (compiled fine)
+Java   : NullPointerException at runtime (compiled fine)
+JS     : TypeError at runtime: Cannot read properties of null (reading 'length')
+Python : TypeError at runtime: object of type 'NoneType' has no len()
+
+=================== 04 Data race (CWE-362) ===================
+C      : expected 4000000, got 1102063   <- lost updates
+C++    : expected 4000000, got 998509   <- lost updates
+Rust   : expected 4000000, got 4000000   <- always correct; racy code is rejected at compile time
+Go     : expected 4000000, got 1021716   <- lost updates
+Java   : expected 4000000, got 1250488   <- lost updates
+JS     : expected 4000000, got 1435614   <- lost updates
+Python : expected 4000000, got 2561427   <- lost updates
+
+=================== Rust rejects the unsafe versions at COMPILE time ===================
+rejected  safety/02-use-after-free/rust_rejected_double_free.rs      error[E0382]: use of moved value: `data`
+rejected  safety/02-use-after-free/rust_rejected.rs                  error[E0502]: cannot borrow `roles` as mutable because it is also borrowed as immutable
+rejected  safety/03-null-dereference/rust_rejected_uninitialized.rs  error[E0381]: used binding `secret` isn't initialized
+rejected  safety/03-null-dereference/rust_rejected.rs                error[E0624]: method `len` is private
+rejected  safety/04-data-race/rust_rejected.rs                       error[E0373]: closure may outlive the current function, but it borrows `counter`, which is owned by the current function

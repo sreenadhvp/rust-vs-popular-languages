@@ -1,0 +1,24 @@
+name: verify
+# Re-runs every demo on a clean Linux machine on each push, so anyone can check the claims.
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-go@v5
+        with: { go-version: stable }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "25" }
+      - uses: actions/setup-node@v4
+        with: { node-version: lts/* }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: sudo apt-get install -y time
+      - name: Rust rejects every unsafe version
+        run: ./scripts/check-rust-rejects.sh
+      - name: Safety demos (7 languages)
+        run: ./scripts/run-safety.sh
+      - name: Benchmarks (1 run, Linux)
+        run: python3 scripts/bench.py --runs 1 && cat results/benchmarks.md >> "$GITHUB_STEP_SUMMARY"
