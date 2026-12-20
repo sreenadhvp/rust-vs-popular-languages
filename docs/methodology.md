@@ -5,7 +5,11 @@
   code. Output is recorded in [results/safety-output.txt](../results/safety-output.txt).
 - C/C++ bug demos are compiled with `-O0`, so the undefined behaviour is predictable and
   visible. With optimisation, undefined behaviour can do *anything*, which is worse.
-- Data-race totals change on every run; the conclusion (wrong vs. always correct) does not.
+- Data-race totals change on every run and between platforms. On Linux CI, Python 3.13's
+  GIL happened to produce the right total, while every other non-Rust language still lost
+  updates. The conclusion holds: only Rust rejects the racy code; the others accept it.
+- Platform defaults matter. Ubuntu's C++ toolchain enables library assertions, so the
+  out-of-bounds C++ demo aborts there instead of leaking. Both outcomes are in CI logs.
 - Tools such as C++ hardening modes, sanitizers, `.at()` and Go's `-race` detector can catch
   some of these bugs. They are **opt-in** and work **at runtime**. Rust's checks are on by
   default and work at **compile time**. The repo shows AddressSanitizer catching the C++

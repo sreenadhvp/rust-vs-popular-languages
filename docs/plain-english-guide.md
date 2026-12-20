@@ -30,8 +30,10 @@ operating systems, browsers, cloud servers, cars and phones.
   never reach users.
 
 **Key finding:** only Rust achieves ✅ for all four mistakes. For the "four cashiers"
-problem, **every other language gave the wrong total** (about 1–2.5 million instead of
-4 million). Rust refused to build the faulty version at all.
+problem, every other language accepted the faulty code, and on our test Mac **every one
+of them gave the wrong total** (about 1–2.5 million instead of 4 million). Python sometimes
+gets lucky, which makes the mistake harder to notice. Rust refused to build the faulty
+version at all.
 
 ## What about speed?
 - Rust runs close to C, the long-time speed champion: 2–24% slower in these tests,

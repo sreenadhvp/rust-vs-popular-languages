@@ -36,14 +36,17 @@ Governments now urge companies to move to memory-safe languages. This repo lets 
 
 | Bug | Everyday analogy | C | C++ | Go | Java | JS | Python | **Rust** |
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| [Out-of-bounds read](safety/01-out-of-bounds-read/) | Reading past your page into someone's private file | ❌ leaks password | ❌ leaks password | ⚠️ | ⚠️ | ⚠️ silent `undefined` | ⚠️ | ✅ |
+| [Out-of-bounds read](safety/01-out-of-bounds-read/) | Reading past your page into someone's private file | ❌ leaks password | ❌ leaks password¹ | ⚠️ | ⚠️ | ⚠️ silent `undefined` | ⚠️ | ✅ |
 | [Use-after-free](safety/02-use-after-free/) | A returned hotel key that still opens the room | ❌ guest → **admin** | ❌ | ✅ GC | ✅ GC | ✅ GC | ✅ GC | ✅ **no GC** |
 | [Null dereference](safety/03-null-dereference/) | Dialling a contact that has no number | ❌ crash | ❌ crash | ⚠️ | ⚠️ | ⚠️ | ⚠️ | ✅ |
-| [Data race](safety/04-data-race/) | 4 cashiers overwriting one ledger | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
+| [Data race](safety/04-data-race/) | 4 cashiers overwriting one ledger | ❌ | ❌ | ❌ | ❌ | ❌ | ❌² | ✅ |
+
+¹ Ubuntu's compiler turns on extra checks by default, so there it stops at runtime (⚠️) instead of leaking; macOS clang does not.
+² Lost updates on Python 3.9 (macOS). On Python 3.13 (Linux CI) the GIL happened to give the right total, but that is not guaranteed, and free-threaded Python removes the GIL.
 
 **The headline:** in the data-race test, 4 threads each add 1 a million times, so the
-answer should be **4,000,000**. Every language except Rust compiled the code and silently
-got it wrong:
+answer should be **4,000,000**. Every language except Rust **compiled the racy code without
+complaint**, and on this Mac every one of them silently got the wrong answer:
 
 ```
 C      : expected 4000000, got 1102063   <- lost updates

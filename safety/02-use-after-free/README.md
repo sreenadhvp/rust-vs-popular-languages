@@ -8,7 +8,7 @@ reallocates. This is a common bug in *modern* C++.
 | Language | What happens | Verdict |
 |---|---|---|
 | C | Freed "guest" session reads **"admin"**: privilege escalation | ❌ silent |
-| C++ | Dangling reference reads garbage. Only an AddressSanitizer debug build reports `heap-use-after-free` | ❌ silent (in normal builds) |
+| C++ | Dangling reference reads garbage (macOS) or crashes (Linux): undefined behaviour. Only an AddressSanitizer debug build names the bug: `heap-use-after-free` | ❌ undefined behaviour |
 | Go, Java, JavaScript, Python | Not possible: a garbage collector keeps memory alive while referenced | ✅ at a runtime cost (see benchmark 02) |
 | **Rust** | `rust_rejected.rs` → `error[E0502]: cannot borrow 'roles' as mutable because it is also borrowed`; `rust_rejected_double_free.rs` → `error[E0382]: use of moved value` | ✅ compile time, **no GC** |
 

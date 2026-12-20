@@ -7,7 +7,7 @@ Heartbleed was this bug.
 | Language | What happens | Verdict |
 |---|---|---|
 | C | Prints `alice...hunter2-secret..`: **the password leaks** | ❌ silent |
-| C++ | Same leak: `std::array::operator[]` is unchecked (`.at()` is opt-in) | ❌ silent |
+| C++ | Same leak with macOS clang: `std::array::operator[]` is unchecked (`.at()` is opt-in). Ubuntu's compiler enables library assertions by default, so there the program aborts at runtime instead | ❌ silent (⚠️ with hardening) |
 | JavaScript | Reads past the end return `undefined` with no error | ⚠️ silent wrong data |
 | Go | Runtime panic at index 8 | ⚠️ runtime |
 | Java | `ArrayIndexOutOfBoundsException` at index 8 | ⚠️ runtime |

@@ -5,7 +5,11 @@ cd "$(dirname "$0")/.." || exit 1
 B=build/safety; mkdir -p "$B"
 CC=${CC:-cc}; CXX=${CXX:-c++}
 
-crash_safe() { sh -c "$1; exit \$?" 2>/dev/null || echo "         -> crashed (exit $?, segmentation fault)"; }
+crash_safe() {
+  sh -c "$1; exit \$?" 2>/dev/null; local rc=$?
+  case $rc in 0) ;; 139) echo "         -> crashed (exit 139, segmentation fault)";;
+    134) echo "         -> aborted (exit 134, a runtime check stopped it)";; *) echo "         -> crashed (exit $rc)";; esac
+}
 
 demo() {  # $1 = folder under safety/
   local d=safety/$1 o=$B/$1; mkdir -p "$o"
